@@ -1,0 +1,41 @@
+# Name des Workflows, der in der GitHub-Oberfläche angezeigt wird
+name: Create User Story via Agent
+
+# Hier wird festgelegt, wie der Workflow ausgelöst wird
+on:
+  # Ermöglicht den manuellen Start des Workflows über die "Actions"-Seite
+  # und das Hinzufügen von Eingabefeldern
+  workflow_dispatch:
+    inputs:
+      story_title:
+        description: 'Titel der User Story'
+        required: true
+        default: 'Neue User Story'
+      story_description:
+        description: 'Beschreibung der User Story (optional)'
+        required: false
+
+# Definiert die auszuführenden Aufgaben
+jobs:
+  # Name des Jobs (kann beliebig sein)
+  call-agent-job:
+    # Legt fest, auf welcher Art von Maschine der Job laufen soll
+    runs-on: ubuntu-latest
+
+    # Die einzelnen Schritte, die nacheinander ausgeführt werden
+    steps:
+      # Schritt 1: Ein Standard-Schritt, um den Code des Repositories zu laden (optional, aber gute Praxis)
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Schritt 2: Der entscheidende Schritt - Ruft Ihren externen Agenten auf
+      - name: Send User Story to Agent
+        run: |
+          curl -X POST "https://IHR_SERVER_URL/api/create-story" \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ secrets.AGENT_API_TOKEN }}" \
+          -d '{
+            "title": "${{ github.event.inputs.story_title }}",
+            "description": "${{ github.event.inputs.story_description }}"
+          }'
+
